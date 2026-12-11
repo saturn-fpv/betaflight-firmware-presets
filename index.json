@@ -3242,8 +3242,26 @@
       "priority": 1000000000000
     },
     {
+      "fullPath": "presets/2026.12/filters/defaults.txt",
+      "hash": "a4ff87065ba8ece62f9610f92bf499fef3737959c8fb2da556baf3f353eb7184",
+      "title": "Default 2026.12 Filter settings",
+      "firmware_version": [
+        "2026.12"
+      ],
+      "category": "FILTERS",
+      "status": "OFFICIAL",
+      "keywords": [
+        "defaults",
+        "filter",
+        "filters",
+        "reset"
+      ],
+      "author": "Betaflight",
+      "priority": 100
+    },
+    {
       "fullPath": "presets/2026.12/other/saturn_fpv_bf_setup.txt",
-      "hash": "4357184ba81a1c3b8ac23f42bf0d8c5310e7fcfcd5e20606cb652823469274d6",
+      "hash": "36620ef225ba41be3d5a15af518d6f7674142a90ea893313779e5b0786b10276",
       "title": "Saturn FPV Setup",
       "firmware_version": [
         "2026.12"
@@ -3255,6 +3273,132 @@
         "Saturn_FPV"
       ],
       "author": "Saturn FPV",
+      "priority": 0
+    },
+    {
+      "fullPath": "presets/2026.12/rc_link/defaults.txt",
+      "hash": "cff96d2d745ee0a549e7d1b98db8fa741a007988d72f9b24dff85feb8a54d446",
+      "title": "Reset RC related settings",
+      "firmware_version": [
+        "2026.12"
+      ],
+      "category": "RC_LINK",
+      "status": "OFFICIAL",
+      "keywords": [
+        "defaults",
+        "Rx",
+        "RC",
+        "reset",
+        "rc link",
+        "rc_link",
+        "smoothing",
+        "rc_smoothing"
+      ],
+      "author": "Betaflight",
+      "priority": 0
+    },
+    {
+      "fullPath": "presets/2026.12/rc_link/generic/auto_defaults.txt",
+      "hash": "412bc381432a1de2ad69f4dcc85cfe634b510821852076df3239dce4082a5ed2",
+      "title": "Reset automatic RC smoothing settings",
+      "firmware_version": [
+        "2026.12"
+      ],
+      "category": "RC_LINK",
+      "status": "OFFICIAL",
+      "keywords": [
+        "defaults",
+        "automatic",
+        "rc",
+        "smoothing",
+        "reset"
+      ],
+      "author": "Betaflight",
+      "hidden": true,
+      "priority": 10000000000
+    },
+    {
+      "fullPath": "presets/2026.12/rc_link/generic/auto_freestyle.txt",
+      "hash": "55ede09a129b6384b64df3580490cf370823145bdafc38a29ee43ea465b5eee5",
+      "title": "Automatic RC Smoothing - Freestyle",
+      "firmware_version": [
+        "2026.12"
+      ],
+      "category": "RC_LINK",
+      "status": "OFFICIAL",
+      "keywords": [
+        "automatic",
+        "detected",
+        "rc",
+        "rx",
+        "link",
+        "smoothing",
+        "freestyle"
+      ],
+      "author": "Ivan Efimov (Limon)",
+      "priority": 0
+    },
+    {
+      "fullPath": "presets/2026.12/rc_link/generic/auto_hd_freestyle.txt",
+      "hash": "54820041d50a5a3d60897917c3e9fa02b867ee81ada5e0a7f4d1be21327d370c",
+      "title": "Automatic RC Smoothing - HD Freestyle",
+      "firmware_version": [
+        "2026.12"
+      ],
+      "category": "RC_LINK",
+      "status": "OFFICIAL",
+      "keywords": [
+        "automatic",
+        "detected",
+        "rc",
+        "rx",
+        "link",
+        "smoothing",
+        "HD",
+        "freestyle"
+      ],
+      "author": "Ivan Efimov (Limon)",
+      "priority": 0
+    },
+    {
+      "fullPath": "presets/2026.12/rc_link/generic/auto_race.txt",
+      "hash": "7faabdb83d082ef08acfaa19d05f07dec41b04a067979c5de1c10128fe252d1c",
+      "title": "Automatic RC Smoothing - Racing",
+      "firmware_version": [
+        "2026.12"
+      ],
+      "category": "RC_LINK",
+      "status": "OFFICIAL",
+      "keywords": [
+        "automatic",
+        "detected",
+        "rc",
+        "rx",
+        "link",
+        "smoothing",
+        "racing"
+      ],
+      "author": "Ivan Efimov (Limon)",
+      "priority": 0
+    },
+    {
+      "fullPath": "presets/2026.12/tune/defaults.txt",
+      "hash": "31b16ee2074045906c5244d5258e327d893259e89f3e94326f5ffb871fbfa2df",
+      "title": "Betaflight 2026.12 TUNE defaults",
+      "firmware_version": [
+        "2026.12"
+      ],
+      "category": "TUNE",
+      "status": "OFFICIAL",
+      "keywords": [
+        "defaults",
+        "reset",
+        "tune",
+        "pid",
+        "basic",
+        "default"
+      ],
+      "author": "Betaflight",
       "priority": 0
     },
     {

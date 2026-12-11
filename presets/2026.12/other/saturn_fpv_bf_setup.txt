@@ -10,7 +10,7 @@
 
 # -- To Do --
 	# Adjustments for 2026.6 = remove pos hold without mag, higher thrust linear, chimera battery profiles, gps defaults prüfen
-	# Adjustments for 2026.12 = new defaults path, new ports settings for each drone? (or is cli the same), osd_cap_alarm not used anymore? (then delete), new chirp settings (like pidtoolbox video with repeat), remove integrated yaw if there was one, remove trust_mag if used, check gps_rescue_descent_dist and ap_landing_altitude_m, check landing_disarm_threshold for new disarm on touchdown, 
+	# Adjustments for 2026.12 = new defaults path, new ports settings for each drone? (or is cli the same), osd_cap_alarm not used anymore? (then delete), new chirp settings (like pidtoolbox video with repeat), remove integrated yaw if there was one, remove trust_mag if used, check gps_rescue_descent_dist and ap_landing_altitude_m, check landing_disarm_threshold for new disarm on touchdown, add rssidbm warning manually again after the change to auto detect lead to it not being included in the presets, 
 	# version independend changes = gps osd to 4 decimals, add estimated time remaining, rename pilot name,  iterm_relax_cutoff and anti_gravity_gain and throttle_boost back to defaults, add chimera specific servo, 
 
 # -- Description --
@@ -21,15 +21,15 @@
 	#$ DESCRIPTION: 
 	#$ DESCRIPTION: Option Explanation
 	#$ DESCRIPTION: -----------
-	#$ DESCRIPTION: Date: 2026-07-12
+	#$ DESCRIPTION: Date: 2026-12-11
 	#$ DESCRIPTION: <br>
 	#$ DESCRIPTION: <br>
 
 # -- Includes --
 	#$ OPTION_GROUP BEGIN: Defaults
 		#$ OPTION BEGIN (UNCHECKED): Reset Tune & Filter
-			#$ INCLUDE: presets/2026.6/tune/defaults.txt
-			#$ INCLUDE: presets/2026.6/filters/defaults.txt
+			#$ INCLUDE: presets/2026.12/tune/defaults.txt
+			#$ INCLUDE: presets/2026.12/filters/defaults.txt
 		#$ OPTION END
 	#$ OPTION_GROUP END
 
@@ -50,8 +50,9 @@
 				beacon RX_SET
 				set small_angle = 180
 				set fpv_mix_degrees = 25
-				set pilot_name = saturn_fpv
+				set pilot_name = Saturn FPV
 				set baro_hardware = NONE
+				set mag_hardware = NONE #2026.12 uses any calibrated compass, trust_mag was removed
 
 			# -- Power & Battery --
 				set vbat_max_cell_voltage = 440
@@ -89,8 +90,9 @@
 			# -- OSD --
 				set osd_units = METRIC
 				# Alarms & Timers
-					set osd_link_quality_alarm = 60
-					set osd_cap_alarm = 9999
+					set osd_link_quality_alarm = 80 #default
+					set osd_cap_alarm = 9999 #2026.12: only used if the active battery profile has no bat_capacity
+					set use_cbat_alerts = OFF #ON = battery warning when remaining capacity drops below cbat_alert_percent (set per battery profile)
 					set osd_alt_alarm = 9999
 					set osd_tim1 = 0
 					set osd_tim2 = 1
@@ -101,6 +103,7 @@
 					set osd_link_tx_power_pos = 13320
 					set osd_rssi_dbm_pos = 15361
 					set osd_tim_2_pos = 15855
+					set osd_remaining_time_estimate_pos = 12871 #osd profiles 2 and 3, based on bat_capacity of the active battery profile
 					set osd_flymode_pos = 14944
 					set osd_throttle_pos = 15377
 					set osd_vtx_channel_pos = 373
@@ -112,8 +115,8 @@
 					set osd_motor_diag_pos = 8760
 					set osd_craft_name_pos = 384
 					set osd_gps_speed_pos = 12480
-					set osd_gps_lon_pos = 12320
-					set osd_gps_lat_pos = 12288
+					set osd_gps_lon_pos = 28704 #4 decimals
+					set osd_gps_lat_pos = 28672 #4 decimals
 					set osd_gps_sats_pos = 12352
 					set osd_home_dir_pos = 12544
 					set osd_home_dist_pos = 12576
@@ -151,11 +154,8 @@
 		#$ OPTION BEGIN (UNCHECKED): Tune Basics
 			profile 0
 			set dshot_bidir = ON
-			set iterm_relax_cutoff = 20
-			set anti_gravity_gain = 120
-			set throttle_boost = 10
 			set dyn_idle_min_rpm = 30
-			set thrust_linear = 30
+			set thrust_linear = 55
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Sbang Slider Tune
 			# -- PID --
@@ -232,33 +232,43 @@
 			set chirp_frequency_start_deci_hz = 2 #start frequency in units of 0.1 hz
 			set chirp_frequency_end_deci_hz = 6000 #end frequency in units of 0.1 hz
 			set chirp_time_seconds = 20 #excitation time
+			set chirp_repeat = 1 #number of chirps per axis while the switch is on
 		#$ OPTION END
-		#$ OPTION BEGIN (UNCHECKED): Chirp Values (custom)
+		#$ OPTION BEGIN (UNCHECKED): Chirp Values (PIDtoolbox)
 			set chirp_lag_freq_hz = 3
 			set chirp_lead_freq_hz = 30
 			set chirp_amplitude_roll = 230
 			set chirp_amplitude_pitch = 230
-			set chirp_amplitude_yaw = 180
+			set chirp_amplitude_yaw = 230
 			set chirp_frequency_start_deci_hz = 10 #start frequency in units of 0.1 hz
-			set chirp_frequency_end_deci_hz = 1000 #end frequency in units of 0.1 hz
-			set chirp_time_seconds = 10 #excitation time
+			set chirp_frequency_end_deci_hz = 250 #end frequency in units of 0.1 hz
+			set chirp_time_seconds = 3 #excitation time
+			set chirp_repeat = 5 #number of chirps per axis while the switch is on, 750 ms pause between them
 		#$ OPTION END
 	#$ OPTION_GROUP END
 
 	#$ OPTION_GROUP BEGIN: (EXCLUSIVE) Radio Link
 		#$ OPTION BEGIN (UNCHECKED): Official Auto Packet Race
-			#$ INCLUDE: presets/2026.6/rc_link/defaults.txt
-            #$ INCLUDE: presets/2026.6/rc_link/generic/auto_race.txt
+			#$ INCLUDE: presets/2026.12/rc_link/defaults.txt
+			#$ INCLUDE: presets/2026.12/rc_link/generic/auto_race.txt
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Official Auto Packet Freestyle
-			#$ INCLUDE: presets/2026.6/rc_link/defaults.txt
-            #$ INCLUDE: presets/2026.6/rc_link/generic/auto_freestyle.txt
+			#$ INCLUDE: presets/2026.12/rc_link/defaults.txt
+			#$ INCLUDE: presets/2026.12/rc_link/generic/auto_freestyle.txt
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Official Auto Packet HD Freestyle
-			#$ INCLUDE: presets/2026.6/rc_link/defaults.txt
-            #$ INCLUDE: presets/2026.6/rc_link/generic/auto_hd_freestyle.txt
+			#$ INCLUDE: presets/2026.12/rc_link/defaults.txt
+			#$ INCLUDE: presets/2026.12/rc_link/generic/auto_hd_freestyle.txt
 		#$ OPTION END
-	
+	#$ OPTION_GROUP END
+
+	#$ OPTION_GROUP BEGIN: (EXCLUSIVE) ELRS Packet Rate (RSSI dBm Alarm)
+		#$ OPTION BEGIN (UNCHECKED): 250Hz (-98 dBm)
+			set osd_rssi_dbm_alarm = -98 #ELRS 2.4 GHz 250Hz sensitivity -108 dBm + 10 dB margin
+		#$ OPTION END
+		#$ OPTION BEGIN (UNCHECKED): 50Hz (-105 dBm)
+			set osd_rssi_dbm_alarm = -105 #ELRS 2.4 GHz 50Hz sensitivity -115 dBm + 10 dB margin
+		#$ OPTION END
 	#$ OPTION_GROUP END
 
 	#$ OPTION_GROUP BEGIN: (EXCLUSIVE) GPS
@@ -269,7 +279,10 @@
 			set gps_set_home_point_once = ON
 			set gps_rescue_alt_mode = CURRENT_ALT
 			set gps_rescue_initial_climb = 100
-			set gps_rescue_ground_speed = 2000
+			set gps_rescue_ground_speed = 1500
+			set gps_rescue_descent_dist = 20 #default, 5-500 m
+			set ap_landing_altitude_m = 7 #default since 2026.12, 5-200 m
+			set landing_disarm_threshold = 0 #default, rescue/failsafe landings still disarm on touchdown; above 0 also disarms on impact in manual flight (per pid profile)
 			set ap_max_angle = 35
 			set gps_rescue_min_sats = 6
 			set gps_rescue_allow_arming_without_fix = ON
@@ -277,7 +290,6 @@
 			set failsafe_procedure = GPS-RESCUE
 			set osd_warn_bitmask = 163325
 			set osd_stat_bitmask = 8785596
-#			set pos_hold_without_mag = ON #deprecated in 2026.6
 			aux 0 0 0 1800 2100 0 0
 			aux 1 1 3 1800 2100 0 0
 			aux 2 3 2 1300 1700 0 0
@@ -339,6 +351,16 @@
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Runaway Takeoff Prevention OFF
 			set runaway_takeoff_prevention = OFF
+		#$ OPTION END
+		#$ OPTION BEGIN (UNCHECKED): Crash Flip Fast (auto stop & re-arm)
+			set crashflip_rate = 30 #motors cut once the quad has flipped (about 90 deg or 300 deg/s)
+			set crashflip_auto_rearm = ON #switch crash flip off and fly on without re-arming
+			set crashflip_motor_percent = 0
+		#$ OPTION END
+		#$ OPTION BEGIN (UNCHECKED): Crash Flip (DEFAULT)
+			set crashflip_rate = 0 #motors run while the stick is held
+			set crashflip_auto_rearm = OFF #disarms after crash flip, re-arm needed
+			set crashflip_motor_percent = 0
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): RPM Filter Weights 100,40,60
 			set rpm_filter_weights = 100,40,60
@@ -582,12 +604,12 @@
 			set motor_pwm_protocol = DSHOT300
 			set pid_process_denom = 2
 			set motor_poles = 14
-#			set ibata_scale = 
-#			set acc_calibration = 
-#			set align_board_roll = 
-#			set align_board_pitch = 
-#			set align_board_yaw = 
-#			set motor_output_reordering = 
+#			set ibata_scale =
+			set acc_calibration = -14,-159,22,1
+			set align_board_roll = 0
+			set align_board_pitch = 0
+			set align_board_yaw = 135
+			set motor_output_reordering = 1,3,0,2,4,5,6,7
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Mars 2
 			set craft_name = Mars 2
@@ -625,10 +647,10 @@
 			set align_board_yaw = -45
 			set motor_output_reordering = 0,1,2,3,4,5,6,7
 		#$ OPTION END
-		#$ OPTION BEGIN (UNCHECKED): Mob7 HKV
+		#$ OPTION BEGIN (UNCHECKED): Mob7 HKV (BMI270)
 			set craft_name = Mob7 HKV
 			set motor_pwm_protocol = DSHOT300
-			set pid_process_denom = 1
+			set pid_process_denom = 1 #3.2k
 			set motor_poles = 12
 			set current_meter = ADC
 			set battery_meter = ADC
@@ -667,120 +689,177 @@
 
 	#$ OPTION_GROUP BEGIN: (EXCLUSIVE) Ports
 		#$ OPTION BEGIN (UNCHECKED): Chimera
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 131073 115200 57600 0 115200
-			serial UART2 64 115200 57600 0 115200
-			serial UART3 0 115200 57600 0 115200
-			serial UART4 2 115200 115200 0 115200
-			serial UART5 0 115200 57600 0 115200
-			serial UART6 1024 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART2
+			set osd_uart = UART1 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART1
+			set gps_uart = UART4
+			set gps_baud = 115200
+			set esc_sensor_uart = UART6
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Jeno Wasp
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 131073 115200 57600 0 115200
-			serial UART2 64 115200 57600 0 115200
-			serial UART3 0 115200 57600 0 115200
-			serial UART4 2 115200 115200 0 115200
-			serial UART5 0 115200 57600 0 115200
-			serial UART6 0 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART2
+			set osd_uart = UART1 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART1
+			set gps_uart = UART4
+			set gps_baud = 115200
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Jeno Halo
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 64 115200 57600 0 115200
-			serial UART2 0 115200 57600 0 115200
-			serial UART3 0 115200 57600 0 115200
-			serial UART4 0 115200 57600 0 115200
-			serial UART5 131073 115200 57600 0 115200
-			serial UART7 0 115200 57600 0 115200
-			serial UART8 2 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART1
+			set osd_uart = UART5 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART5
+			set gps_uart = UART8
+			set gps_baud = 57600
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Jeno T-Hobby
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Jeno TP5
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART2
+			set osd_uart = UART1 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART1
+			set gps_uart = UART4
+			set gps_baud = 115200
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Mars 2
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 64 115200 57600 0 115200
-			serial UART2 0 115200 57600 0 115200
-			serial UART3 0 115200 57600 0 115200
-			serial UART4 0 115200 57600 0 115200
-			serial UART5 0 115200 57600 0 115200
-			serial UART6 131073 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART1
+			set osd_uart = UART6 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART6
+			set gps_uart = NONE
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Mars 3
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 64 115200 57600 0 115200
-			serial UART2 2 115200 115200 0 115200
-			serial UART3 0 115200 57600 0 115200
-			serial UART4 0 115200 57600 0 115200
-			serial UART5 0 115200 57600 0 115200
-			serial UART6 131073 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART1
+			set osd_uart = UART6 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART6
+			set gps_uart = UART2
+			set gps_baud = 115200
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Mars 4
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 0 115200 57600 0 115200
-			serial UART2 64 115200 57600 0 115200
-			serial UART3 2 115200 57600 0 115200
-			serial UART5 131073 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART2
+			set osd_uart = UART5 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART5
+			set gps_uart = UART3
+			set gps_baud = 57600
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Mob7 hkv
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 131073 115200 57600 0 115200
-			serial UART2 64 115200 57600 0 115200
-			serial UART3 0 115200 57600 0 115200
-			serial UART6 0 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART2
+			set osd_uart = UART1 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART1
+			set gps_uart = NONE
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Micro Apex
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 0 115200 57600 0 115200
-			serial UART2 64 115200 57600 0 115200
-			serial UART3 131073 115200 57600 0 115200
-			serial UART4 0 115200 57600 0 115200
-			serial UART5 0 115200 57600 0 115200
-			serial UART6 0 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART2
+			set osd_uart = UART3 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART3
+			set gps_uart = NONE
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Cinelog30
-			serial VCP 1 115200 57600 0 115200
-			serial UART1 131073 115200 57600 0 115200
-			serial UART2 64 115200 57600 0 115200
-			serial UART3 0 115200 57600 0 115200
-			serial UART4 0 115200 57600 0 115200
-			serial UART5 0 115200 57600 0 115200
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART2
+			set osd_uart = UART1 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART1
+			set gps_uart = NONE
+			set esc_sensor_uart = NONE
 		#$ OPTION END
 	#$ OPTION_GROUP END
 	
 	#$ OPTION_GROUP BEGIN: (EXCLUSIVE) Battery Profiles
 		#$ OPTION BEGIN (UNCHECKED): 2S
 			battery_profile 0
-			set battery_profile_name = 2S_LIHV
+			set battery_profile_name = 2S_LIHV_550
 			set vbat_max_cell_voltage = 440
 			set vbat_full_cell_voltage = 410
 			set vbat_warning_cell_voltage = 350
 			set vbat_min_cell_voltage = 340
 			set bat_capacity = 550
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
 			battery_profile 1
-			set battery_profile_name = 2S_LIION
+			set battery_profile_name = 2S_LIION_3000
 			set vbat_max_cell_voltage = 440
 			set vbat_full_cell_voltage = 410
 			set vbat_warning_cell_voltage = 300
 			set vbat_min_cell_voltage = 260
 			set bat_capacity = 3000
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
 			battery_profile 2
-			set battery_profile_name = 2S_LIION
+			set battery_profile_name = 2S_LIION_5000
 			set vbat_max_cell_voltage = 440
 			set vbat_full_cell_voltage = 410
 			set vbat_warning_cell_voltage = 300
 			set vbat_min_cell_voltage = 260
 			set bat_capacity = 5000
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): 4S
 			battery_profile 0
-			set battery_profile_name = 4S_LIHV
+			set battery_profile_name = 4S_LIPO_650
+			set vbat_max_cell_voltage = 440
+			set vbat_full_cell_voltage = 410
+			set vbat_warning_cell_voltage = 350
+			set vbat_min_cell_voltage = 340
+			set bat_capacity = 650
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
+			battery_profile 1
+			set battery_profile_name = 4S_LIHV_850
 			set vbat_max_cell_voltage = 440
 			set vbat_full_cell_voltage = 410
 			set vbat_warning_cell_voltage = 350
 			set vbat_min_cell_voltage = 340
 			set bat_capacity = 850
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
+			battery_profile 2
+			set battery_profile_name = 4S_LIHV_1100
+			set vbat_max_cell_voltage = 440
+			set vbat_full_cell_voltage = 410
+			set vbat_warning_cell_voltage = 350
+			set vbat_min_cell_voltage = 340
+			set bat_capacity = 1100
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): 6S
 			battery_profile 0
@@ -790,6 +869,7 @@
 			set vbat_warning_cell_voltage = 350
 			set vbat_min_cell_voltage = 340
 			set bat_capacity = 1500
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
 			battery_profile 1
 			set battery_profile_name = 6S_LIHV
 			set vbat_max_cell_voltage = 440
@@ -797,6 +877,7 @@
 			set vbat_warning_cell_voltage = 350
 			set vbat_min_cell_voltage = 340
 			set bat_capacity = 7000
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
 			battery_profile 2
 			set battery_profile_name = 6S_LIION
 			set vbat_max_cell_voltage = 440
@@ -804,5 +885,6 @@
 			set vbat_warning_cell_voltage = 300
 			set vbat_min_cell_voltage = 260
 			set bat_capacity = 9000
+			set cbat_alert_percent = 10 #default, used when use_cbat_alerts = ON
 		#$ OPTION END
 	#$ OPTION_GROUP END
