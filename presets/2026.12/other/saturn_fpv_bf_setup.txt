@@ -9,9 +9,6 @@
 	#$ DISCUSSION: https://github.com/betaflight/firmware-presets/pull/nn
 
 # -- To Do --
-	# Adjustments for 2026.6 = remove pos hold without mag, higher thrust linear, chimera battery profiles, gps defaults prüfen
-	# Adjustments for 2026.12 = new defaults path, new ports settings for each drone? (or is cli the same), osd_cap_alarm not used anymore? (then delete), new chirp settings (like pidtoolbox video with repeat), remove integrated yaw if there was one, remove trust_mag if used, check gps_rescue_descent_dist and ap_landing_altitude_m, check landing_disarm_threshold for new disarm on touchdown, add rssidbm warning manually again after the change to auto detect lead to it not being included in the presets, 
-	# version independend changes = gps osd to 4 decimals, add estimated time remaining, rename pilot name,  iterm_relax_cutoff and anti_gravity_gain and throttle_boost back to defaults, add chimera specific servo, 
 
 # -- Description --
 	#$ DESCRIPTION: Description:
@@ -62,7 +59,7 @@
 			# -- Failsafe --
 				set failsafe_switch_mode = STAGE2
 				rxfail 3 s 1250 #throttle hover set
-				rxfail 7 s 2000 #aux5 angle mode set
+				rxfail 7 s 2000 #aux4 angle mode set
 
 			# -- PID Profile Settings --
 
@@ -158,6 +155,7 @@
 			set thrust_linear = 55
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Sbang Slider Tune
+			profile 0 #= PID profile 1 in the app
 			# -- PID --
 				set pidsum_limit = 1000
 				set pidsum_limit_yaw = 1000
@@ -189,7 +187,7 @@
 				
 				set throttle_boost = 10
 				set dyn_idle_min_rpm = 20
-				set thrust_linear = 30
+				set thrust_linear = 55
 				
 			# -- Filter --
 				set simplified_gyro_filter_multiplier = 150
@@ -218,6 +216,61 @@
 
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): BnF Chimera
+			profile 0 #= PID profile 1 in the app
+			# -- PID --
+				set pidsum_limit = 1000
+				set pidsum_limit_yaw = 1000
+				
+				set p_pitch = 59
+				set i_pitch = 69
+				set d_pitch = 72
+				set f_pitch = 215
+				set p_roll = 57
+				set i_roll = 66
+				set d_roll = 58
+				set f_roll = 206
+				set p_yaw = 57
+				set i_yaw = 66
+				set f_yaw = 206
+				set d_max_roll = 58
+				set d_max_pitch = 72
+				
+				set simplified_master_multiplier = 150
+				set simplified_i_gain = 65
+				set simplified_d_gain = 130
+				set simplified_pi_gain = 85
+				set simplified_d_max_gain = 0
+				set simplified_feedforward_gain = 115
+				set simplified_pitch_d_gain = 110
+				
+				set iterm_relax_cutoff = 10
+				set anti_gravity_gain = 90
+				
+				set dyn_idle_min_rpm = 35
+				set thrust_linear = 20 #stock tune value, Tune Basics uses 55
+				
+			# -- Filter --
+				set simplified_gyro_filter_multiplier = 120
+				set gyro_lpf1_static_hz = 300
+				set gyro_lpf1_dyn_min_hz = 300
+				set gyro_lpf1_dyn_max_hz = 600
+				set gyro_lpf2_static_hz = 600
+				
+				set rpm_filter_harmonics = 2
+				
+				set dyn_notch_count = 2
+				set dyn_notch_min_hz = 125
+				set dyn_notch_max_hz = 550
+				
+				set simplified_dterm_filter_multiplier = 120
+				set dterm_lpf1_dyn_min_hz = 90
+				set dterm_lpf1_dyn_max_hz = 180
+				set dterm_lpf1_static_hz = 90
+				set dterm_lpf2_static_hz = 180
+				set yaw_lowpass_hz = 0 #equals off
+				
+			# -- MISC
+				set motor_idle = 1000 #10%, default 550
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): BnF Mob7
 		#$ OPTION END
@@ -283,7 +336,7 @@
 			set gps_rescue_descent_dist = 20 #default, 5-500 m
 			set ap_landing_altitude_m = 7 #default since 2026.12, 5-200 m
 			set landing_disarm_threshold = 0 #default, rescue/failsafe landings still disarm on touchdown; above 0 also disarms on impact in manual flight (per pid profile)
-			set ap_max_angle = 35
+			set ap_max_angle = 50 #default
 			set gps_rescue_min_sats = 6
 			set gps_rescue_allow_arming_without_fix = ON
 			set ap_hover_throttle = 1250
@@ -562,6 +615,8 @@
 			set align_board_pitch = 0
 			set align_board_yaw = 0
 			set motor_output_reordering = 0,1,2,3,4,5,6,7
+			rxfail 3 s 1300 #throttle hover set
+			set ap_hover_throttle = 1300
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): JeNo Wasp
 			set craft_name = JeNo Wasp
@@ -688,7 +743,7 @@
 	#$ OPTION_GROUP END
 
 	#$ OPTION_GROUP BEGIN: (EXCLUSIVE) Ports
-		#$ OPTION BEGIN (UNCHECKED): Chimera
+		#$ OPTION BEGIN (UNCHECKED): Chimera (with servo)
 			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
 			set msp_3_uart = NONE
 			set rx_uart = UART2
@@ -698,7 +753,25 @@
 			set vtx_uart = UART1
 			set gps_uart = UART4
 			set gps_baud = 115200
-			set esc_sensor_uart = UART6
+			set esc_sensor_uart = NONE #Bluejay ESC has no serial telemetry; UART6 + feature ESC_SENSOR only with a BLHeli_32/AM32 TLM wire
+			# release hook servo on the motor 5 pad (B06)
+			resource MOTOR 5 NONE #frees B06, must come before the servo line
+			resource SERVO 1 B06
+			dma pin B06 NONE
+			feature SERVO_TILT #needs servo support selected when flashing
+			servo 0 1000 2000 1500 100 8 #1000-2000us, center 1500, follows channel 9 (same switch as air mode)
+		#$ OPTION END
+		#$ OPTION BEGIN (UNCHECKED): Chimera (no servo)
+			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
+			set msp_3_uart = NONE
+			set rx_uart = UART2
+			set osd_uart = UART1 #HD goggles (MSP DisplayPort)
+			set osd_displayport_device = MSP
+			set vtx_type = MSP
+			set vtx_uart = UART1
+			set gps_uart = UART4
+			set gps_baud = 115200
+			set esc_sensor_uart = NONE #Bluejay ESC has no serial telemetry; UART6 + feature ESC_SENSOR only with a BLHeli_32/AM32 TLM wire
 		#$ OPTION END
 		#$ OPTION BEGIN (UNCHECKED): Jeno Wasp
 			set msp_2_uart = NONE #msp_1_uart stays on USB (VCP)
